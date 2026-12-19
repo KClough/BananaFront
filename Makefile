@@ -82,9 +82,14 @@ build/host/vkbd_tap: tests/vkbd_tap.c
 build/host/test_cpugov: tests/test_cpugov.c src/cpugov.c src/cpugov.h
 	@mkdir -p build/host
 	$(HOSTCC) -O1 -g -fsanitize=address,undefined -std=gnu11 -Isrc -o $@ tests/test_cpugov.c src/cpugov.c
-test: build/host/test_unit build/host/test_cpugov build/host/test_gpufloor build/host/test_menu_cjk build/host/bananafront build/host/testcore.so build/host/vkbd_tap build/host/test_input
+# the in-game menu and its pop-ups in BananaOS's accent colour (menu.c built into the test: its functions are static)
+build/host/test_menu_accent: tests/test_menu_accent.c src/menu.c src/lang.c src/*.h
+	@mkdir -p build/host
+	$(HOSTCC) -O1 -g -fsanitize=address,undefined -std=gnu11 $(WARN) $(MENU_WARN) $(DEFS) -Isrc -o $@ tests/test_menu_accent.c src/lang.c -lm -lpthread
+test: build/host/test_unit build/host/test_cpugov build/host/test_gpufloor build/host/test_menu_cjk build/host/test_menu_accent build/host/bananafront build/host/testcore.so build/host/vkbd_tap build/host/test_input
 	./build/host/test_unit
 	./build/host/test_input
+	./build/host/test_menu_accent
 	./build/host/test_cpugov
 	./build/host/test_gpufloor
 	ASAN_OPTIONS=detect_leaks=0 BANANA_RNDS_FONTS=$(BANANA_RNDS_FONTS) ./build/host/test_menu_cjk; r=$$?; [ $$r = 0 ] || [ $$r = 77 ]
